@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dolphin Chat — Advanced Memory</title>
+<style>
+  *{box-sizing:border-box} body{margin:0;font-family:system-ui,Arial,sans-serif;background:#0f172a;color:#e2e8f0}
+  header{padding:14px 16px;background:#1e293b;font-weight:700;font-size:18px}
+  header small{display:block;font-weight:400;color:#94a3b8;font-size:12px}
+  #mem{margin:10px 12px;padding:10px 12px;background:#1e293b;border-radius:10px;font-size:13px;line-height:1.5}
+  #mem b{color:#38bdf8} #mem button{float:right;background:#334155;color:#fff;border:0;border-radius:6px;padding:4px 8px;cursor:pointer}
+  #chat{padding:12px;max-width:800px;margin:0 auto}
+  .msg{max-width:85%;padding:10px 12px;border-radius:12px;margin:8px 0;white-space:pre-wrap;line-height:1.5}
+  .user{background:#0369a1;margin-left:auto}
+  .bot{background:#334155}
+  #form{position:sticky;bottom:0;display:flex;gap:8px;padding:12px;background:#0f172a;max-width:800px;margin:0 auto}
+  #q{flex:1;padding:12px;border-radius:10px;border:1px solid #475569;background:#1e293b;color:#fff;font-size:16px}
+  button.send{padding:12px 18px;border-radius:10px;border:0;background:#0284c7;color:#fff;font-weight:700;cursor:pointer}
+</style>
+</head>
+<body>
+<header>Dolphin Chat — Advanced Memory<small>Dolphin 24B • Unlimited • Remembers you</small></header>
+<div id="mem"><button onclick="clearMem()">Clear memory</button><b>Memory:</b> <span id="memtext">loading…</span></div>
+<div id="chat"></div>
+<form id="form"><input id="q" placeholder="Ask Dolphin anything…" autocomplete="off"><button class="send">Send</button></form>
+<script>
+const chat=document.getElementById('chat'), q=document.getElementById('q'), memtext=document.getElementById('memtext');
+function add(role,text){const d=document.createElement('div');d.className='msg '+(role==='user'?'user':'bot');d.textContent=text;chat.appendChild(d);window.scrollTo(0,document.body.scrollHeight);}
+function showMem(h){const f=h.facts||{};const parts=[];if(f.name)parts.push('name: '+f.name);if(f.age)parts.push('age: '+f.age);if(f.lives_in)parts.push('lives in: '+f.lives_in);if(f.likes)parts.push('likes: '+f.likes.join(', '));const n=h.memory_messages!==undefined?h.memory_messages:(h.messages?h.messages.length:0);memtext.textContent=(parts.length?parts.join(' • '):'nothing yet — tell me your name')+(h.summary?' | Summary: '+h.summary:'')+` | ${n} messages in memory`;}
+async function load(){const h=await (await fetch('/api/history')).json();showMem(h);(h.messages||[]).forEach(m=>add(m.role,m.content));}
+document.getElementById('form').onsubmit=async e=>{e.preventDefault();const text=q.value.trim();if(!text)return;q.value='';add('user',text);const r=await fetch('/api/chat',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({message:text})});const j=await r.json();add('assistant',j.reply||'(no reply)');showMem(j);};
+async function clearMem(){if(!confirm('Clear all memory?'))return;await fetch('/api/clear',{method:'POST'});chat.innerHTML='';load();}
+load();
+</script>
+</body>
+</html>
