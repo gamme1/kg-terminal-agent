@@ -1,0 +1,8 @@
+{
+  "name": "satan-chat",
+  "version": "1.0.0",
+  "description": "Satan pure chat website - no agent, no system prompt",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "dependencies": { "puppeteer": "^23.0.0" }
+}
